@@ -1,11 +1,33 @@
+use std::{
+    cmp::Reverse,
+    collections::{BinaryHeap, HashMap},
+};
+
 advent_of_code::solution!(1);
 
 pub fn part_one(input: &str) -> Option<u64> {
-    None
+    let mut map: HashMap<u64, u64> = HashMap::new();
+    for str in input.split_whitespace() {
+        *map.entry(str.parse().ok()?).or_insert(0) += 1;
+    }
+
+    let mut max_heap: BinaryHeap<_> = map.into_iter().map(|(key, val)| (val, key)).collect();
+
+    Some(max_heap.pop()?.1 * max_heap.pop()?.1 * max_heap.pop()?.1)
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    None
+    let mut map: HashMap<u64, u64> = HashMap::new();
+    for str in input.split_whitespace() {
+        *map.entry(str.parse().ok()?).or_insert(0) += 1;
+    }
+
+    let mut max_heap: BinaryHeap<_> = map
+        .into_iter()
+        .map(|(key, val)| Reverse((val, key)))
+        .collect();
+
+    Some(max_heap.pop()?.0.1 * max_heap.pop()?.0.1 * max_heap.pop()?.0.1)
 }
 
 #[cfg(test)]
