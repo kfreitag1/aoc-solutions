@@ -46,8 +46,9 @@ pub fn part_one(input: &str) -> Option<u64> {
     Some(total_instructions as u64)
 }
 
-pub fn part_two(_input: &str) -> Option<u64> {
-    None
+pub fn part_two(input: &str) -> Option<u64> {
+    let str: String = input.split_whitespace().collect();
+    part_one(&str) // LOL
 }
 
 #[cfg(test)]
