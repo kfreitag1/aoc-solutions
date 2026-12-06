@@ -70,8 +70,43 @@ pub fn part_one(input: &str) -> Option<u64> {
     Some(squares)
 }
 
-pub fn part_two(_input: &str) -> Option<u64> {
-    None
+pub fn part_two(input: &str) -> Option<u64> {
+    let mut grid_set = GridSet::<(i32, i32)>::new();
+    let mut prev_trees: Vec<(i32, i32)> = vec![];
+    let mut squares = 0;
+
+    // iterate left to right, top to bottom
+    for (row, row_str) in input.split_whitespace().enumerate() {
+        let row = row as i32;
+
+        for (col, char) in row_str.chars().enumerate() {
+            if char != '#' {
+                // only do work if tree
+                continue;
+            }
+            let col = col as i32;
+
+            for (prev_row, prev_col) in &prev_trees {
+                // add to the grid set all of the tree pairs from ALL prev trees
+                grid_set.add(*prev_row, *prev_col, (row, col));
+
+                let square_horiz_length = col - prev_col;
+                let square_vert_length = row - prev_row;
+
+                if grid_set.has(
+                    *prev_row - square_horiz_length,
+                    *prev_col + square_vert_length,
+                    &(row - square_horiz_length, col + square_vert_length),
+                ) {
+                    // found a square!
+                    squares += 1;
+                }
+            }
+            prev_trees.push((row, col));
+        }
+    }
+
+    Some(squares)
 }
 
 #[cfg(test)]
