@@ -38,6 +38,16 @@ fn apply_button(state: u64, button: &Button) -> u64 {
     }
 }
 
+fn apply_button_max_4_digits(state: u64, button: &Button) -> Option<u64> {
+    let new_state = apply_button(state, button);
+
+    if new_state.to_string().len() > 4 {
+        None
+    } else {
+        Some(new_state)
+    }
+}
+
 fn eligble_buttons<'a>(state: u64, all_buttons: &'a [Button]) -> Vec<&'a Button> {
     all_buttons
         .iter()
@@ -49,8 +59,8 @@ fn eligble_buttons<'a>(state: u64, all_buttons: &'a [Button]) -> Vec<&'a Button>
         .collect()
 }
 
-pub fn part_one(input: &str) -> Option<u64> {
-    let buttons: Vec<_> = input
+fn parse_buttons(input: &str) -> Vec<Button> {
+    input
         .split_whitespace()
         .map(|str| {
             if regex!(r"\[oct\]").is_match(str) {
@@ -72,8 +82,11 @@ pub fn part_one(input: &str) -> Option<u64> {
                 unreachable!()
             }
         })
-        .collect();
+        .collect()
+}
 
+pub fn part_one(input: &str) -> Option<u64> {
+    let buttons = parse_buttons(input);
     let mut distinct_numbers = HashSet::<u64>::new();
 
     // dfs through possible states, could PROLLY make this more efficient
@@ -111,8 +124,36 @@ pub fn part_one(input: &str) -> Option<u64> {
     Some(distinct_numbers.iter().sum())
 }
 
-pub fn part_two(_input: &str) -> Option<u64> {
-    None
+pub fn part_two(input: &str) -> Option<u64> {
+    let buttons = parse_buttons(input);
+    let mut distinct_numbers = HashSet::<u64>::new();
+
+    fn search(
+        state: u64,
+        next_button: &Button,
+        distinct_numbers: &mut HashSet<u64>,
+        all_buttons: &[Button],
+    ) {
+        let Some(new_state) = apply_button_max_4_digits(state, next_button) else {
+            return;
+        };
+
+        if distinct_numbers.contains(&new_state) {
+            return;
+        }
+
+        distinct_numbers.insert(new_state);
+
+        for button in eligble_buttons(new_state, all_buttons) {
+            search(new_state, button, distinct_numbers, all_buttons);
+        }
+    }
+
+    for button in eligble_buttons(0, &buttons) {
+        search(0, button, &mut distinct_numbers, buttons.as_slice());
+    }
+
+    Some(distinct_numbers.iter().sum())
 }
 
 #[cfg(test)]
