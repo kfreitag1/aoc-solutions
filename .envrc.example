@@ -1,0 +1,2 @@
+export ADVENT_OF_CODE_SESSION=
+export AOC_USER_AGENT="github.com/kfreitag1/aoc-solutions (kfreitag@kieran.ca)"
