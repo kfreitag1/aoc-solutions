@@ -11,7 +11,7 @@ enum Instruction<'a> {
     Between { a: &'a str, b: &'a str },
 }
 
-fn parse_instructions(input: &str) -> HashMap<&str, Instruction> {
+fn parse_instructions(input: &str) -> HashMap<&str, Instruction<'_>> {
     let mut map = HashMap::new();
     for line in input.split('\n').filter(|l| !l.is_empty()) {
         if let Some(caps) = regex!(r"^(\S+) is at (\d+),(\d+)$").captures(line) {
@@ -61,13 +61,53 @@ fn resolve(label: &str, instructions: &HashMap<&str, Instruction>) -> Vector2<i3
     }
 }
 
+fn resolve_cache<'a>(
+    label: &'a str,
+    instructions: &'a HashMap<&str, Instruction>,
+    cache: &mut HashMap<&'a str, Option<Vector2<i32>>>,
+) -> Option<Vector2<i32>> {
+    cache.get(label).cloned().unwrap_or_else(|| {
+        let Some(instr) = instructions.get(label) else {
+            return None;
+        };
+        let coord = match instr {
+            Instruction::Point { coordinate } => coordinate.clone(),
+            Instruction::Relative { to, offset } => {
+                resolve_cache(to, instructions, cache)? + offset
+            }
+            Instruction::Between { a, b } => {
+                (resolve_cache(a, instructions, cache)? + resolve_cache(b, instructions, cache)?)
+                    / 2
+            }
+        };
+        cache.insert(label, Some(coord));
+        Some(coord)
+    })
+}
+
 pub fn part_one(input: &str) -> Option<String> {
     let instructions = parse_instructions(input);
     let coord = resolve("SHOVEL", &instructions);
     Some(format!("{},{}", coord.x, coord.y))
 }
 
-pub fn part_two(_input: &str) -> Option<u64> {
+pub fn part_two(input: &str) -> Option<String> {
+    let instructions = parse_instructions(input);
+    let mut resolved = HashMap::<&str, Option<Vector2<i32>>>::new();
+
+    for instruction in instructions.keys() {
+        resolve_cache(&instruction, &instructions, &mut resolved);
+    }
+
+    for thing in resolved {
+        println!(
+            "{}     {},{}",
+            thing.0,
+            thing.1.map(|t| t.x.to_string()).unwrap_or("-".to_string()),
+            thing.1.map(|t| t.y.to_string()).unwrap_or("-".to_string()),
+        );
+    }
+
     None
 }
 
